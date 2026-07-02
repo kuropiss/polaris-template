@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polaris Planners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --midnight-950:#050c1e;
+    --midnight-900:#081533;
+    --midnight-800:#0d1c42;
+    --midnight-700:#132956;
+    --midnight-line: rgba(201,162,39,0.16);
+    --gold-500:#b8912c;
+    --gold-400:#cba54a;
+    --gold-300:#ddc07a;
+    --ivory:#f0eee6;
+    --ivory-dim: rgba(240,238,230,0.66);
+    --muted:#8b93b8;
+    --shadow-gold: 0 0 20px rgba(184,145,44,0.2);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--midnight-900);
+    color:var(--ivory);
+    font-family:'Inter', sans-serif;
+    font-weight:400;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3,.serif{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    letter-spacing:0;
+  }
+
+  a{color:inherit;text-decoration:none;}
+
+  .eyebrow{
+    font-family:'Inter',sans-serif;
+    font-size:0.72rem;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--gold-400);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:28px;
+    height:1px;
+    background:var(--gold-500);
+    display:inline-block;
+  }
+
+  /* ---------- Star field ---------- */
+  .starfield{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+  }
+  .star{
+    position:absolute;
+    background:var(--ivory);
+    border-radius:50%;
+    animation:twinkle 5s ease-in-out infinite;
+  }
+  .corner-constellation{
+    position:absolute;
+    width:220px;
+    height:220px;
+    opacity:0.4;
+    pointer-events:none;
+    z-index:0;
+  }
+  .corner-constellation svg{width:100%;height:100%;}
+  .corner-constellation.top-right{top:40px;right:4vw;}
+  .corner-constellation.bottom-left{bottom:30px;left:4vw;}
+  @media (max-width: 880px){
+    .corner-constellation{display:none;}
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:0.2;}
+    50%{opacity:0.65;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .star{animation:none;opacity:0.5;}
+    *{scroll-behavior:auto !important;}
+  }
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:fixed;
+    top:0;left:0;right:0;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:26px 6vw;
+    transition:background 0.4s ease, padding 0.4s ease, border-color .4s ease;
+    border-bottom:1px solid transparent;
+  }
+  nav.scrolled{
+    background:rgba(6,10,28,0.86);
+    backdrop-filter:blur(10px);
+    padding:16px 6vw;
+    border-bottom:1px solid var(--midnight-line);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Playfair Display',serif;
+    font-size:1.35rem;
+    letter-spacing:0.06em;
+    color:var(--ivory);
+  }
+  .brand svg{width:26px;height:26px;}
+  .brand .mark{color:var(--gold-400);}
+
+  .nav-links{
+    display:flex;
+    gap:44px;
+    font-size:0.82rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+  }
+  .nav-links a{
+    position:relative;
+    color:var(--ivory-dim);
+    transition:color .3s ease;
+    padding-bottom:4px;
+  }
+  .nav-links a::after{
+    content:'';
+    position:absolute;
+    left:0;bottom:0;
+    width:0%;
+    height:1px;
+    background:var(--gold-400);
+    transition:width .35s ease;
+  }
+  .nav-links a:hover{color:var(--gold-300);}
+  .nav-links a:hover::after{width:100%;}
+  .nav-links a:focus-visible, .brand:focus-visible, .btn:focus-visible{
+    outline:1px solid var(--gold-400);
+    outline-offset:4px;
+  }
+
+  .nav-toggle{display:none;background:none;border:none;color:var(--gold-400);font-size:1.6rem;cursor:pointer;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:140px 6vw 100px;
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 15%, rgba(184,145,44,0.08), transparent 60%),
+      linear-gradient(180deg, var(--midnight-950) 0%, var(--midnight-900) 55%, var(--midnight-800) 100%);
+  }
+
+  .hero-inner{
+    position:relative;
+    z-index:2;
+    max-width:680px;
+    margin:0 auto;
+  }
+
+  .hero h1{
+    font-size:clamp(3rem, 7vw, 5.4rem);
+    line-height:1.02;
+    margin:20px 0 22px;
+    color:var(--ivory);
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--gold-300);
+  }
+
+  .hero p{
+    font-size:1.08rem;
+    line-height:1.75;
+    color:var(--ivory-dim);
+    max-width:480px;
+    margin:0 auto 38px auto;
+  }
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:12px;
+    padding:16px 32px;
+    border:1px solid var(--gold-500);
+    color:var(--midnight-950);
+    background:linear-gradient(135deg, var(--gold-300), var(--gold-500));
+    font-family:'Inter',sans-serif;
+    font-size:0.82rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:var(--shadow-gold);}
+  .btn.ghost{
+    background:transparent;
+    color:var(--gold-300);
+  }
+
+  .constellation-wrap{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:min(70vw, 760px);
+    height:min(70vw, 760px);
+    z-index:1;
+    opacity:0.32;
+    pointer-events:none;
+  }
+  .constellation-wrap svg{width:100%;height:100%;overflow:visible;}
+  .const-line{
+    fill:none;
+    stroke:var(--gold-400);
+    stroke-width:1;
+    stroke-linecap:round;
+    opacity:0.55;
+    stroke-dasharray:600;
+    stroke-dashoffset:600;
+    animation:draw 2.6s ease forwards 0.4s;
+  }
+  @keyframes draw{ to{stroke-dashoffset:0;} }
+  .const-star{
+    fill:var(--gold-300);
+    filter:drop-shadow(0 0 6px rgba(221,192,122,0.7));
+  }
+  .const-star.polaris{
+    fill:var(--ivory);
+    filter:drop-shadow(0 0 10px rgba(240,238,230,0.9));
+  }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:38px; left:50%;
+    transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    font-size:0.7rem; letter-spacing:0.28em; text-transform:uppercase;
+    color:var(--muted);
+    z-index:2;
+  }
+  .scroll-cue .line{width:1px;height:34px;background:linear-gradient(var(--gold-500), transparent);}
+
+  /* ---------- Section shell ---------- */
+  section{
+    position:relative;
+    padding:140px 6vw;
+  }
+  .section-head{
+    text-align:center;
+    max-width:640px;
+    margin:0 auto 70px auto;
+  }
+  .section-head h2{
+    font-size:clamp(2.2rem, 4vw, 3.2rem);
+    margin-top:16px;
+    color:var(--ivory);
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity .9s ease, transform .9s ease;
+  }
+  .reveal.in{opacity:1;transform:none;}
+
+  /* ---------- About ---------- */
+  .about{
+    background:var(--midnight-900);
+    border-top:1px solid var(--midnight-line);
+    border-bottom:1px solid var(--midnight-line);
+  }
+  .about-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    justify-items:center;
+    gap:40px;
+    text-align:center;
+  }
+  .about-art{
+    position:relative;
+    aspect-ratio:1/1;
+    max-width:320px;
+    width:100%;
+  }
+  .about-art svg{width:100%;height:100%;}
+  .about-copy{max-width:640px;}
+  .about-copy p{
+    color:var(--ivory-dim);
+    line-height:1.85;
+    margin:0 auto 20px auto;
+    font-size:1.02rem;
+  }
+  .stat-row{
+    display:flex;
+    justify-content:center;
+    gap:52px;
+    margin-top:44px;
+    flex-wrap:wrap;
+  }
+  .stat{position:relative;padding-left:22px;text-align:left;}
+  .stat::before{
+    content:'';
+    position:absolute;left:0;top:8px;
+    width:7px;height:7px;border-radius:50%;
+    background:var(--gold-400);
+    box-shadow:0 0 10px rgba(203,165,74,0.8);
+  }
+  .stat .num{
+    font-family:'Playfair Display',serif;
+    font-size:2.1rem;
+    color:var(--gold-300);
+    display:block;
+    line-height:1;
+  }
+  .stat .lbl{
+    font-size:0.76rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-top:6px;
+    display:block;
+  }
+
+  /* ---------- Services ---------- */
+  .services{background:var(--midnight-950);}
+  .service-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(255px,1fr));
+    gap:1px;
+    background:var(--midnight-line);
+    border:1px solid var(--midnight-line);
+  }
+  .service-card{
+    background:var(--midnight-950);
+    padding:44px 34px;
+    transition:background .4s ease;
+    position:relative;
+    text-align:center;
+  }
+  .service-card:hover{background:var(--midnight-800);}
+  .service-card .idx{
+    font-family:'Playfair Display',serif;
+    font-style:italic;
+    color:var(--gold-500);
+    font-size:1rem;
+    opacity:0.8;
+  }
+  .service-card h3{
+    font-size:1.55rem;
+    margin:18px 0 14px;
+    color:var(--ivory);
+  }
+  .service-card p{
+    color:var(--ivory-dim);
+    font-size:0.94rem;
+    line-height:1.75;
+  }
+  .service-card svg{width:30px;height:30px;margin:0 auto;}
+
+  /* ---------- Team ---------- */
+  .team{background:var(--midnight-900);}
+  .team-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px,1fr));
+    gap:44px;
+  }
+  .team-card{text-align:center;}
+  .avatar{
+    position:relative;
+    width:100%;
+    aspect-ratio:1/1;
+    border-radius:50%;
+    background:linear-gradient(150deg, var(--midnight-700), var(--midnight-800));
+    border:1px solid var(--midnight-line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 22px auto;
+    max-width:180px;
+  }
+  .avatar span{
+    font-family:'Playfair Display',serif;
+    font-size:2.4rem;
+    color:var(--gold-300);
+  }
+  .avatar::after{
+    content:'';
+    position:absolute;
+    top:6px; right:14px;
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--gold-400);
+    box-shadow:0 0 8px rgba(203,165,74,0.8);
+  }
+  .team-card h3{
+    font-size:1.35rem;
+    color:var(--ivory);
+    margin-bottom:4px;
+  }
+  .team-card .role{
+    font-size:0.74rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold-400);
+    display:block;
+    margin-bottom:14px;
+  }
+  .team-card p{
+    font-size:0.92rem;
+    line-height:1.7;
+    color:var(--ivory-dim);
+  }
+
+  /* ---------- Testimonials (subsection of About) ---------- */
+  .testimonials{
+    margin-top:100px;
+    padding-top:70px;
+    border-top:1px solid var(--midnight-line);
+    text-align:center;
+  }
+  .testimonials .sub-eyebrow{
+    font-size:0.72rem;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--gold-400);
+    margin-bottom:14px;
+    display:block;
+  }
+  .testimonials h3{
+    font-size:1.9rem;
+    color:var(--ivory);
+    margin:0 auto 44px auto;
+    max-width:520px;
+  }
+  .testimonial-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:36px;
+  }
+  .testimonial-card{
+    background:var(--midnight-800);
+    border:1px solid var(--midnight-line);
+    padding:32px 28px;
+    position:relative;
+  }
+  .testimonial-card .quote-mark{
+    font-family:'Playfair Display',serif;
+    font-size:2.6rem;
+    color:var(--gold-500);
+    line-height:1;
+    display:block;
+    margin-bottom:6px;
+  }
+  .testimonial-card p.quote{
+    font-size:0.96rem;
+    line-height:1.75;
+    color:var(--ivory-dim);
+    margin-bottom:22px;
+  }
+  .testimonial-who{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+  }
+  .testimonial-who .mini-avatar{
+    width:38px;height:38px;
+    border-radius:50%;
+    background:linear-gradient(150deg, var(--midnight-700), var(--midnight-900));
+    border:1px solid var(--midnight-line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Playfair Display',serif;
+    color:var(--gold-300);
+    font-size:0.9rem;
+    flex-shrink:0;
+  }
+  .testimonial-who .name{
+    font-size:0.92rem;
+    color:var(--ivory);
+    display:block;
+  }
+  .testimonial-who .role{
+    font-size:0.74rem;
+    color:var(--muted);
+    display:block;
+  }
+
+  /* ---------- Careers ---------- */
+  .careers{background:var(--midnight-950);}
+  .careers-layout{
+    display:grid;
+    grid-template-columns:1fr;
+    justify-items:center;
+    gap:50px;
+    text-align:center;
+  }
+  .careers-copy{max-width:560px;}
+  .careers-copy p{
+    color:var(--ivory-dim);
+    line-height:1.85;
+    margin:0 auto 22px auto;
+    font-size:1.02rem;
+    max-width:440px;
+  }
+  .role-list{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    max-width:560px;
+    text-align:left;
+  }
+  .role-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding:26px 4px;
+    border-bottom:1px solid var(--midnight-line);
+    transition:padding-left .3s ease;
+  }
+  .role-item:first-child{border-top:1px solid var(--midnight-line);}
+  .role-item:hover{padding-left:14px;}
+  .role-item .role-name{
+    font-family:'Playfair Display',serif;
+    font-size:1.35rem;
+    color:var(--ivory);
+  }
+  .role-item .role-meta{
+    font-size:0.75rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-top:4px;
+    display:block;
+  }
+  .role-item .role-arrow{
+    color:var(--gold-400);
+    font-size:1.1rem;
+    flex-shrink:0;
+  }
+
+  /* ---------- Finance Partners ---------- */
+  .partners{
+    background:var(--midnight-900);
+    border-top:1px solid var(--midnight-line);
+    border-bottom:1px solid var(--midnight-line);
+  }
+  .partners .section-head{max-width:560px;}
+  .partner-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+    gap:1px;
+    background:var(--midnight-line);
+    border:1px solid var(--midnight-line);
+  }
+  .partner-tile{
+    background:var(--midnight-900);
+    padding:40px 24px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:10px;
+    transition:background .35s ease;
+  }
+  .partner-tile:hover{background:var(--midnight-800);}
+  .partner-tile .partner-mark{
+    font-family:'Playfair Display',serif;
+    font-style:italic;
+    font-size:1.5rem;
+    color:var(--gold-300);
+  }
+  .partner-tile .partner-cat{
+    font-size:0.68rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .partners-note{
+    margin-top:28px;
+    font-size:0.82rem;
+    color:var(--muted);
+    font-style:italic;
+  }
+
+  @media (max-width: 880px){
+    .careers-layout{grid-template-columns:1fr;}
+  }
+
+  /* ---------- Contact ---------- */
+  .contact{
+    background:linear-gradient(180deg, var(--midnight-900), var(--midnight-950));
+    border-top:1px solid var(--midnight-line);
+  }
+  .contact-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:70px;
+  }
+  .info-block{margin-bottom:34px;text-align:center;}
+  .info-block .lbl{
+    font-size:0.72rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--gold-400);
+    display:block;
+    margin-bottom:8px;
+  }
+  .info-block .val{
+    font-family:'Playfair Display',serif;
+    font-size:1.5rem;
+    color:var(--ivory);
+  }
+  .social-row{display:flex;justify-content:center;gap:20px;margin-top:36px;}
+  .social-row a{
+    width:40px;height:40px;
+    border:1px solid var(--midnight-line);
+    display:flex;align-items:center;justify-content:center;
+    border-radius:50%;
+    transition:border-color .3s ease, transform .3s ease;
+  }
+  .social-row a:hover{border-color:var(--gold-400); transform:translateY(-3px);}
+  .social-row svg{width:16px;height:16px;fill:var(--gold-300);}
+
+  form{
+    background:var(--midnight-800);
+    border:1px solid var(--midnight-line);
+    padding:40px;
+  }
+  .field{margin-bottom:22px;}
+  .field label{
+    display:block;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--midnight-line);
+    color:var(--ivory);
+    font-family:'Inter',sans-serif;
+    font-size:0.98rem;
+    padding:10px 2px;
+    transition:border-color .3s ease;
+  }
+  .field select option{background:var(--midnight-800);color:var(--ivory);}
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none;
+    border-color:var(--gold-400);
+  }
+  .field textarea{resize:vertical;min-height:80px;}
+  .form-msg{
+    margin-top:18px;
+    font-size:0.85rem;
+    color:var(--gold-300);
+    display:none;
+  }
+  .form-msg.show{display:block;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:44px 6vw;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    border-top:1px solid var(--midnight-line);
+    background:var(--midnight-950);
+    font-size:0.8rem;
+    color:var(--muted);
+    gap:16px;
+  }
+  footer .brand{font-size:1.05rem;justify-content:center;}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 880px){
+    .about-grid, .contact-grid{grid-template-columns:1fr;}
+    .about-art{margin:0 auto 20px;}
+    .constellation-wrap{
+      position:relative;
+      right:auto; top:auto; transform:none;
+      width:min(80vw, 420px); height:min(80vw,420px);
+      margin:50px auto 0;
+    }
+    .hero{padding-top:120px; padding-bottom:80px; text-align:center;}
+    .hero-inner{max-width:100%;}
+  }
+  @media (max-width: 680px){
+    .nav-links{
+      position:fixed;
+      top:0;right:0;
+      height:100vh;
+      width:72vw;
+      background:var(--midnight-950);
+      flex-direction:column;
+      justify-content:center;
+      padding:0 40px;
+      transform:translateX(100%);
+      transition:transform .4s ease;
+      border-left:1px solid var(--midnight-line);
+      gap:34px;
+    }
+    .nav-links.open{transform:translateX(0);}
+    .nav-toggle{display:block;}
+    section{padding:90px 7vw;}
+    .stat-row{gap:30px;}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#home" class="brand">
+    <svg viewBox="0 0 24 24"><path class="mark" d="M12 1 L14 9 L22 12 L14 15 L12 23 L10 15 L2 12 L10 9 Z" fill="currentColor" opacity="0.9"/></svg>
+    Polaris Planners
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#team">Team</a>
+    <a href="#services">Services</a>
+    <a href="#careers">Careers</a>
+    <a href="#partners">Partners</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">&#9776;</button>
+</nav>
+
+<section class="hero" id="home">
+  <div class="starfield" id="starfield"></div>
+  <div class="hero-inner">
+    <div class="eyebrow">Financial Planning &amp; Advisory</div>
+    <h1>Every portfolio<br>needs its <em>north star</em></h1>
+    <p>Polaris Planners guides individuals, families, and businesses through retirement, investment, and wealth strategy &mdash; steady, considered, and exactly on course.</p>
+    <a href="#contact" class="btn">Chart Your Course &rarr;</a>
+  </div>
+
+  <div class="constellation-wrap" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <path class="const-line" d="M60,340 L110,260 L100,170 L170,130 L250,150 L300,90 L340,60" />
+      <circle class="const-star" cx="60" cy="340" r="3.5"/>
+      <circle class="const-star" cx="110" cy="260" r="3"/>
+      <circle class="const-star" cx="100" cy="170" r="3.5"/>
+      <circle class="const-star" cx="170" cy="130" r="3"/>
+      <circle class="const-star" cx="250" cy="150" r="3.5"/>
+      <circle class="const-star" cx="300" cy="90" r="3"/>
+      <circle class="const-star polaris" cx="340" cy="60" r="6"/>
+    </svg>
+  </div>
+
+  <div class="scroll-cue"><span class="line"></span> Scroll</div>
+</section>
+
+<section class="about" id="about">
+  <div class="starfield"></div>
+  <div class="about-grid">
+    <div class="about-art reveal">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <path class="const-line" style="stroke-dasharray:900;stroke-dashoffset:0;animation:none;opacity:0.4" d="M40,250 L90,180 L80,110 L150,70 L220,100 L250,180 L200,240 L120,230 Z"/>
+        <circle class="const-star" cx="40" cy="250" r="3"/>
+        <circle class="const-star" cx="90" cy="180" r="2.5"/>
+        <circle class="const-star" cx="80" cy="110" r="3"/>
+        <circle class="const-star" cx="150" cy="70" r="3.5"/>
+        <circle class="const-star" cx="220" cy="100" r="2.5"/>
+        <circle class="const-star" cx="250" cy="180" r="3"/>
+        <circle class="const-star" cx="200" cy="240" r="2.5"/>
+        <circle class="const-star polaris" cx="150" cy="150" r="5"/>
+      </svg>
+    </div>
+    <div class="about-copy reveal">
+      <div class="eyebrow">Our Story</div>
+      <h2>Steady guidance,<br>from first plan to lasting security</h2>
+      <p>Polaris Planners began with a simple belief: sound financial futures are built by someone who has already charted the course. We take on the analysis, the strategy, and the quiet complexity of markets and tax rules, so you make decisions with clarity instead of guesswork.</p>
+      <p>Named for the star that has guided travelers for centuries, we see our role the same way &mdash; a fixed point you can navigate by, no matter how markets or life circumstances shift around you.</p>
+      <div class="stat-row">
+        <div class="stat"><span class="num">120+</span><span class="lbl">Clients Guided</span></div>
+        <div class="stat"><span class="num">9</span><span class="lbl">Years Charting Course</span></div>
+        <div class="stat"><span class="num">98%</span><span class="lbl">Clients Who Return</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="testimonials reveal">
+    <span class="sub-eyebrow">Client Stories</span>
+    <h3>What clients say about working with us</h3>
+    <div class="testimonial-grid">
+      <div class="testimonial-card">
+        <span class="quote-mark">&ldquo;</span>
+        <p class="quote">Polaris helped us turn a vague retirement idea into an actual number, with a plan to get there. Every review since has been just as clear.</p>
+        <div class="testimonial-who">
+          <div class="mini-avatar">JT</div>
+          <div>
+            <span class="name">Jasmine Tan</span>
+            <span class="role">Client since 2021</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <span class="quote-mark">&ldquo;</span>
+        <p class="quote">We came in for a will and left with a full picture of our finances we didn't know we needed. Patient, thorough, never pushy.</p>
+        <div class="testimonial-who">
+          <div class="mini-avatar">RK</div>
+          <div>
+            <span class="name">Ryan Koh</span>
+            <span class="role">Client since 2023</span>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <span class="quote-mark">&ldquo;</span>
+        <p class="quote">Our advisor caught a gap in our maternity coverage months before we needed it. That kind of foresight is why we stay.</p>
+        <div class="testimonial-who">
+          <div class="mini-avatar">PL</div>
+          <div>
+            <span class="name">Priya &amp; Liam</span>
+            <span class="role">Clients since 2022</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="team" id="team">
+  <div class="starfield"></div>
+  <div class="section-head reveal">
+    <div class="eyebrow">Meet The Team</div>
+    <h2>The advisors behind your plan</h2>
+  </div>
+  <div class="team-grid reveal">
+    <div class="team-card">
+      <div class="avatar"><span>AL</span></div>
+      <h3>Alexandra Lim</h3>
+      <span class="role">Founder &amp; Principal Advisor</span>
+      <p>18 years guiding clients through market cycles, with a focus on retirement and legacy planning.</p>
+    </div>
+    <div class="team-card">
+      <div class="avatar"><span>MR</span></div>
+      <h3>Marcus Reyes</h3>
+      <span class="role">Senior Investment Strategist</span>
+      <p>Builds and manages portfolios balancing long-term growth with the risk each client can actually live with.</p>
+    </div>
+    <div class="team-card">
+      <div class="avatar"><span>SN</span></div>
+      <h3>Sarah Ng</h3>
+      <span class="role">Tax &amp; Business Advisor</span>
+      <p>Works closely with business owners to structure income, entities, and exit plans tax-efficiently.</p>
+    </div>
+    <div class="team-card">
+      <div class="avatar"><span>DK</span></div>
+      <h3>David Koh</h3>
+      <span class="role">Estate Planning Lead</span>
+      <p>Specializes in trusts, wealth transfer, and making sure a plan holds up across generations.</p>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="starfield"></div>
+  <div class="corner-constellation top-right" aria-hidden="true">
+    <svg viewBox="0 0 220 220">
+      <path class="const-line" style="stroke-dasharray:500;stroke-dashoffset:0;animation:none;opacity:0.45" d="M20,190 L60,140 L50,80 L110,50 L170,70 L200,30"/>
+      <circle class="const-star" cx="20" cy="190" r="2.5"/>
+      <circle class="const-star" cx="60" cy="140" r="2"/>
+      <circle class="const-star" cx="50" cy="80" r="2.5"/>
+      <circle class="const-star" cx="110" cy="50" r="2"/>
+      <circle class="const-star" cx="170" cy="70" r="2.5"/>
+      <circle class="const-star polaris" cx="200" cy="30" r="4"/>
+    </svg>
+  </div>
+  <div class="section-head reveal">
+    <div class="eyebrow">What We Offer</div>
+    <h2>Strategy built around your future</h2>
+  </div>
+  <div class="service-grid reveal">
+    <div class="service-card">
+      <span class="idx">i.</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#cba54a" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <h3>Retirement Planning</h3>
+      <p>Clear projections and savings strategies that turn a distant retirement date into a concrete, funded plan.</p>
+    </div>
+    <div class="service-card">
+      <span class="idx">ii.</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#cba54a" stroke-width="1.2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+      <h3>Will Writing</h3>
+      <p>Straightforward, legally sound wills that make sure your wishes and your loved ones are protected.</p>
+    </div>
+    <div class="service-card">
+      <span class="idx">iii.</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#cba54a" stroke-width="1.2"><circle cx="12" cy="8" r="4"/><path d="M6 21c0-4 2.5-6 6-6s6 2 6 6"/></svg>
+      <h3>Maternity Planning</h3>
+      <p>Insurance and savings groundwork put in place ahead of a growing family's needs, before they arrive.</p>
+    </div>
+    <div class="service-card">
+      <span class="idx">iv.</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#cba54a" stroke-width="1.2"><path d="M3 17l5-5 4 4 8-8M17 6h4v4"/></svg>
+      <h3>Financial Planning</h3>
+      <p>A full picture of your income, savings, and goals, brought together into one coordinated plan.</p>
+    </div>
+    <div class="service-card">
+      <span class="idx">v.</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#cba54a" stroke-width="1.2"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg>
+      <h3>Family Milestones</h3>
+      <p>Guidance through weddings, home purchases, education, and other life moments that shift your finances.</p>
+    </div>
+    <div class="service-card">
+      <span class="idx">vi.</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#cba54a" stroke-width="1.2"><path d="M3 12a9 9 0 1 1 3 6.7"/><path d="M3 12v5h5"/></svg>
+      <h3>Annual Reviews</h3>
+      <p>A yearly check-in to keep your plan aligned as markets, goals, and circumstances change.</p>
+    </div>
+  </div>
+</section>
+
+<section class="careers" id="careers">
+  <div class="starfield"></div>
+  <div class="section-head reveal">
+    <div class="eyebrow">Join Us</div>
+    <h2>Chart your career with Polaris</h2>
+  </div>
+  <div class="careers-layout">
+    <div class="careers-copy reveal">
+      <p>We're a small team that takes financial planning seriously without losing the human side of it. If you'd rather build long-term client relationships than chase quarterly targets, you'll feel at home here.</p>
+      <p>We invest in continued education, give advisors real ownership of their client base, and keep the team small enough that your work is always visible.</p>
+      <a href="#contact" class="btn ghost">Send Us Your Resume &rarr;</a>
+    </div>
+    <div class="role-list reveal">
+      <div class="role-item">
+        <div>
+          <span class="role-name">Financial Planning Associate</span>
+          <span class="role-meta">Full-Time &middot; Singapore</span>
+        </div>
+        <span class="role-arrow">&rarr;</span>
+      </div>
+      <div class="role-item">
+        <div>
+          <span class="role-name">Client Relationship Manager</span>
+          <span class="role-meta">Full-Time &middot; Singapore</span>
+        </div>
+        <span class="role-arrow">&rarr;</span>
+      </div>
+      <div class="role-item">
+        <div>
+          <span class="role-name">Paraplanner</span>
+          <span class="role-meta">Full-Time &middot; Singapore</span>
+        </div>
+        <span class="role-arrow">&rarr;</span>
+      </div>
+      <div class="role-item">
+        <div>
+          <span class="role-name">Client Services Intern</span>
+          <span class="role-meta">Internship &middot; Singapore</span>
+        </div>
+        <span class="role-arrow">&rarr;</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="partners" id="partners">
+  <div class="starfield"></div>
+  <div class="section-head reveal">
+    <div class="eyebrow">Finance Partners</div>
+    <h2>Institutions we work alongside</h2>
+  </div>
+  <div class="partner-grid reveal">
+    <div class="partner-tile">
+      <span class="partner-mark">Meridian Life</span>
+      <span class="partner-cat">Insurance</span>
+    </div>
+    <div class="partner-tile">
+      <span class="partner-mark">Harborview Capital</span>
+      <span class="partner-cat">Investment Platform</span>
+    </div>
+    <div class="partner-tile">
+      <span class="partner-mark">Ashcroft &amp; Wren</span>
+      <span class="partner-cat">Legal &amp; Estate</span>
+    </div>
+    <div class="partner-tile">
+      <span class="partner-mark">Cedarline Trust</span>
+      <span class="partner-cat">Banking</span>
+    </div>
+    <div class="partner-tile">
+      <span class="partner-mark">Northfield Partners</span>
+      <span class="partner-cat">Asset Management</span>
+    </div>
+  </div>
+  <p class="partners-note">Placeholder partner names &mdash; swap in your actual institutions.</p>
+</section>
+
+<section class="contact" id="contact">
+  <div class="starfield"></div>
+  <div class="corner-constellation bottom-left" aria-hidden="true">
+    <svg viewBox="0 0 220 220">
+      <path class="const-line" style="stroke-dasharray:500;stroke-dashoffset:0;animation:none;opacity:0.45" d="M15,40 L55,60 L60,120 L120,150 L160,130 L205,180"/>
+      <circle class="const-star" cx="15" cy="40" r="2.5"/>
+      <circle class="const-star" cx="55" cy="60" r="2"/>
+      <circle class="const-star" cx="60" cy="120" r="2.5"/>
+      <circle class="const-star" cx="120" cy="150" r="2"/>
+      <circle class="const-star" cx="160" cy="130" r="2.5"/>
+      <circle class="const-star polaris" cx="205" cy="180" r="4"/>
+    </svg>
+  </div>
+  <div class="section-head reveal">
+    <div class="eyebrow">Get In Touch</div>
+    <h2>Let's chart your financial future</h2>
+  </div>
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="info-block">
+        <span class="lbl">Email</span>
+        <span class="val">hello@polarisplanners.com</span>
+      </div>
+      <div class="info-block">
+        <span class="lbl">Phone</span>
+        <span class="val">+65 8123 4567</span>
+      </div>
+      <div class="info-block">
+        <span class="lbl">Office</span>
+        <span class="val">Singapore, by appointment</span>
+      </div>
+      <div class="social-row">
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2c2.7 0 3 .01 4.1.06 1.1.05 1.85.23 2.5.48.68.27 1.25.62 1.82 1.19.57.57.92 1.14 1.19 1.82.25.65.43 1.4.48 2.5.05 1.1.06 1.4.06 4.1s-.01 3-.06 4.1c-.05 1.1-.23 1.85-.48 2.5-.27.68-.62 1.25-1.19 1.82-.57.57-1.14.92-1.82 1.19-.65.25-1.4.43-2.5.48-1.1.05-1.4.06-4.1.06s-3-.01-4.1-.06c-1.1-.05-1.85-.23-2.5-.48a4.9 4.9 0 0 1-1.82-1.19 4.9 4.9 0 0 1-1.19-1.82c-.25-.65-.43-1.4-.48-2.5C2.01 15 2 14.7 2 12s.01-3 .06-4.1c.05-1.1.23-1.85.48-2.5.27-.68.62-1.25 1.19-1.82A4.9 4.9 0 0 1 5.55 1.06c.65-.25 1.4-.43 2.5-.48C9.15 2.01 9.4 2 12 2zm0 4.5A5.5 5.5 0 1 0 12 17.5 5.5 5.5 0 0 0 12 6.5zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7zm5.8-9.2a1.28 1.28 0 1 1-2.57 0 1.28 1.28 0 0 1 2.57 0z"/></svg></a>
+        <a href="#" aria-label="Pinterest"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.13 2 11.23c0 3.5 1.98 6.16 4.98 7.4-.07-.63-.13-1.6.03-2.29.14-.62 1-3.94 1-3.94s-.26-.5-.26-1.25c0-1.17.7-2.05 1.56-2.05.74 0 1.1.55 1.1 1.2 0 .74-.47 1.84-.72 2.87-.2.86.44 1.57 1.31 1.57 1.57 0 2.78-1.62 2.78-3.98 0-2.08-1.53-3.53-3.72-3.53-2.53 0-4.02 1.85-4.02 3.75 0 .75.29 1.55.65 1.98a.26.26 0 0 1 .06.25c-.07.28-.22.86-.25.98-.04.16-.13.2-.3.12-1.12-.5-1.82-2.08-1.82-3.35 0-2.72 2-5.22 5.77-5.22 3.03 0 5.39 2.13 5.39 4.98 0 2.97-1.9 5.36-4.53 5.36-.88 0-1.72-.45-2-.99l-.54 2.07c-.2.75-.73 1.7-1.09 2.27.82.25 1.7.38 2.6.38 5.52 0 10-4.13 10-9.23S17.52 2 12 2z"/></svg></a>
+        <a href="#" aria-label="Email"><svg viewBox="0 0 24 24"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13zm2.2.5 7.3 6.1a.8.8 0 0 0 1 0l7.3-6.1H4.2z"/></svg></a>
+      </div>
+    </div>
+    <form class="reveal" id="contactForm">
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" required>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" required>
+      </div>
+      <div class="field">
+        <label for="eventType">Area of Interest</label>
+        <select id="eventType">
+          <option>Retirement Planning</option>
+          <option>Will Writing</option>
+          <option>Maternity Planning</option>
+          <option>Financial Planning</option>
+          <option>Family Milestones</option>
+          <option>Annual Reviews</option>
+          <option>Something Else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="message">Tell us about your goals</label>
+        <textarea id="message" required></textarea>
+      </div>
+      <button type="submit" class="btn">Send Message &rarr;</button>
+      <div class="form-msg" id="formMsg">Thank you &mdash; we'll be in touch within one business day.</div>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <a href="#home" class="brand">
+    <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" opacity="0.9" d="M12 1 L14 9 L22 12 L14 15 L12 23 L10 15 L2 12 L10 9 Z"/></svg>
+    Polaris Planners
+  </a>
+  <span>&copy; 2026 Polaris Planners. All rights reserved.</span>
+</footer>
+
+<script>
+  // Nav scroll state
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // Starfield generation (seeded-ish scatter) — populate hero + every section
+  function scatterStars(container, count){
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2 + 0.6;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.animationDelay = (Math.random() * 5) + 's';
+      s.style.animationDuration = (3 + Math.random() * 4) + 's';
+      container.appendChild(s);
+    }
+  }
+  const allStarfields = document.querySelectorAll('.starfield');
+  allStarfields.forEach(field => {
+    const count = field.id === 'starfield' ? 130 : 45;
+    scatterStars(field, count);
+  });
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Contact form (client-side only, no backend)
+  const form = document.getElementById('contactForm');
+  const formMsg = document.getElementById('formMsg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    formMsg.classList.add('show');
+    form.reset();
+  });
+</script>
+
+</body>
+</html>
